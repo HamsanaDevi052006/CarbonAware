@@ -1,0 +1,80 @@
+# k8s/deployment.yaml
+# Deploys backend + frontend into a local Minikube / Kind cluster.
+
+---
+# ── Backend Deployment ─────────────────────────────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: carbon-backend
+  labels:
+    app: carbon-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: carbon-backend
+  template:
+    metadata:
+      labels:
+        app: carbon-backend
+    spec:
+      containers:
+        - name: carbon-backend
+          image: carbon-backend:latest   # built locally via `docker build`
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 4000
+          env:
+            - name: PORT
+              value: "4000"
+            - name: NODE_ENV
+              value: "production"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 4000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+
+---
+# ── Frontend Deployment ────────────────────────────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: carbon-frontend
+  labels:
+    app: carbon-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: carbon-frontend
+  template:
+    metadata:
+      labels:
+        app: carbon-frontend
+    spec:
+      containers:
+        - name: carbon-frontend
+          image: carbon-frontend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+          env:
+            - name: REACT_APP_API_URL
+              value: "http://carbon-backend-svc:4000"
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"

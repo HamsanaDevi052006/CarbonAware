@@ -1,0 +1,32 @@
+# k8s/service.yaml
+# Exposes backend and frontend within the cluster and optionally via NodePort.
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: carbon-backend-svc
+spec:
+  selector:
+    app: carbon-backend
+  ports:
+    - protocol: TCP
+      port: 4000
+      targetPort: 4000
+      nodePort: 30040     # accessible at <minikube-ip>:30040
+  type: NodePort
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: carbon-frontend-svc
+spec:
+  selector:
+    app: carbon-frontend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+      nodePort: 30030     # accessible at <minikube-ip>:30030
+  type: NodePort
